@@ -1,0 +1,40 @@
+services:
+  # Layanan PHP (Server Aplikasi)
+  app:
+    build: ./app
+    container_name: sikap_app
+    ports:
+      - "8070:80"
+    volumes:
+      - ./:/var/www/html/
+    depends_on:
+      - db
+
+  # Layanan Database
+  db:
+    image: mysql:8.0
+    container_name: sikap_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: "sikap_db"
+      MYSQL_USER: "sikap_user"
+      MYSQL_PASSWORD: "password123"
+      MYSQL_ROOT_PASSWORD: "rootpassword123"
+    ports:
+      - "33066:3306"
+    volumes:
+      - sikap_db_data:/var/lib/mysql
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: sikap_phpmyadmin
+    restart: always
+    ports:
+      - "8060:80"
+    environment:
+      PMA_HOST: sikap_db
+    depends_on:
+      - db
+
+volumes:
+  sikap_db_data:
